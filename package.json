@@ -8,7 +8,7 @@
     "start": "electron .",
     "test": "node --test",
     "icon": "node scripts/make-icon.js",
-    "dist": "electron-builder --win nsis"
+    "dist": "electron-builder --win nsis --publish never"
   },
   "build": {
     "appId": "local.calendar-widget",
@@ -28,7 +28,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
-    }
+    },
+    "publish": null
   },
   "dependencies": {
     "koffi": "^3.5.1"
