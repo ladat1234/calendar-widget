@@ -28,16 +28,25 @@ function broadcast(channel, payload) {
   for (const w of [widget, settingsWin]) if (w && !w.isDestroyed()) w.webContents.send(channel, payload);
 }
 
+// Brings the widget in front of other windows; in desktop mode it drops back behind them on blur.
+function bringWidgetForward() {
+  if (!widget || widget.isDestroyed()) return;
+  widget.layer.setHidden(false);
+  widget.show();
+  widget.moveTop();
+  widget.focus();
+}
+
+// Shortcut / tray click: a widget that is covered by other windows (desktop layer) is brought
+// forward first; only a widget the user is already looking at gets hidden.
 function toggleWidget() {
   if (!widget || widget.isDestroyed()) return;
-  if (widget.isVisible()) {
+  const inFront = widget.isVisible() && (widget.isFocused() || settings.get().layer !== 'desktop');
+  if (inFront) {
     widget.layer.setHidden(true);
     widget.hide();
   } else {
-    widget.layer.setHidden(false);
-    if (settings.get().layer === 'desktop') widget.showInactive();
-    else widget.show();
-    widget.layer.apply(settings.get().layer);
+    bringWidgetForward();
   }
 }
 
@@ -88,7 +97,7 @@ function applyRefreshTimer(s) {
   refreshTimer = setInterval(() => sync.sync(), s.refreshMinutes * 60000);
 }
 function applyLogin(s) {
-  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: s.startWithWindows });
+  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: s.startWithWindows, args: ['--startup'] });
 }
 
 function onSettingsChanged(s, prev) {
@@ -159,6 +168,7 @@ app.whenReady().then(() => {
   settings.onChange(onSettingsChanged);
   registerIpc();
   widget = makeWidget();
+  if (!process.argv.includes('--startup')) widget.once('ready-to-show', () => setTimeout(bringWidgetForward, 150));
   tray = createTray({ iconPath: ICON, onToggle: toggleWidget, onRefresh: () => sync.sync(), onSettings: openSettings, onQuit: () => app.quit() });
   applyShortcut(s);
   applyRefreshTimer(s);
@@ -168,7 +178,7 @@ app.whenReady().then(() => {
 });
 
 app.on('second-instance', () => {
-  if (widget && !widget.isDestroyed()) { widget.layer.setHidden(false); widget.show(); }
+  bringWidgetForward();
 });
 app.on('window-all-closed', () => { /* stay alive in the tray */ });
 app.on('will-quit', () => globalShortcut.unregisterAll());
