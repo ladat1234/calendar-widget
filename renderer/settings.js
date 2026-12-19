@@ -89,6 +89,8 @@
     $('accountStatus').textContent = labels[st.status] || '';
     $('loginBtn').hidden = st.status !== 'needsAuth';
     $('logoutBtn').hidden = st.status === 'needsAuth' || st.status === 'needsSetup';
+    $('credsBtn').hidden = st.status !== 'needsSetup';
+    $('guideBtn').hidden = st.status !== 'needsSetup';
     const list = $('calendars');
     list.replaceChildren();
     if (!st.calendars.length) { list.textContent = 'אין יומנים להצגה עדיין.'; return; }

@@ -18,8 +18,17 @@ function parseClient(json) {
   const c = json && (json.installed || json.web);
   return c && c.client_id && c.client_secret ? c : null;
 }
+// The distributor's OAuth client ships inside the app (assets/google-client.json), so end users
+// only approve access in the browser. A file picked in the widget (userData/credentials.json) overrides it.
+const BUNDLED_CLIENT = path.join(__dirname, '..', 'assets', 'google-client.json');
 function readCredentials() {
-  try { return parseClient(JSON.parse(fs.readFileSync(userFile('credentials.json'), 'utf8'))); } catch { return null; }
+  for (const file of [userFile('credentials.json'), BUNDLED_CLIENT]) {
+    try {
+      const c = parseClient(JSON.parse(fs.readFileSync(file, 'utf8')));
+      if (c) return c;
+    } catch { /* try the next location */ }
+  }
+  return null;
 }
 const hasCredentials = () => !!readCredentials();
 function importCredentials(srcPath) {

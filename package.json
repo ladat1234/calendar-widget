@@ -8,7 +8,8 @@
     "start": "electron .",
     "test": "node --test",
     "icon": "node scripts/make-icon.js",
-    "dist": "electron-builder --win nsis --publish never"
+    "dist": "electron-builder --win nsis --publish never",
+    "predist": "node scripts/check-client.js"
   },
   "build": {
     "appId": "local.calendar-widget",

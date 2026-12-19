@@ -14,8 +14,8 @@
   </style>
 </head>
 <body>
-  <h1>חיבור הווידג'ט ליומן גוגל</h1>
-  <p>עושים את זה פעם אחת בלבד (בערך 10 דקות). בסוף תקבלו קובץ JSON שהווידג'ט משתמש בו כדי לבקש מכם הרשאה ליומן.</p>
+  <h1>הכנה חד-פעמית למפיץ התוכנה</h1>
+  <p>את השלבים האלה עושה רק מי שבונה ומפיץ את התוכנה, פעם אחת (בערך 10 דקות). בסוף מקבלים קובץ JSON שנכנס לתוך התוכנה, ומי שמקבל את התוכנה רק לוחץ "התחבר עם גוגל" ומאשר בדפדפן.</p>
 
   <h2>1. יצירת פרויקט</h2>
   <p>היכנסו ל-<a href="https://console.cloud.google.com/projectcreate" target="_blank">Google Cloud Console</a> עם חשבון הגוגל שלכם, תנו לפרויקט שם (למשל <code>Calendar Widget</code>) ולחצו <b class="ui">Create</b>.</p>
@@ -26,14 +26,14 @@
   <h2>3. מסך ההסכמה (OAuth consent screen)</h2>
   <p>פתחו את <a href="https://console.cloud.google.com/auth/overview" target="_blank">Google Auth Platform</a> ולחצו <b class="ui">Get started</b>. מלאו שם לאפליקציה ואת המייל שלכם, ב-<b class="ui">Audience</b> בחרו <b class="ui">External</b>, ואשרו.</p>
   <p>אחר כך, בלשונית <b class="ui">Audience</b>, לחצו <b class="ui">Publish app</b> כדי להעביר את האפליקציה למצב <b class="ui">In production</b>.</p>
-  <p class="note">חשוב: אם משאירים את האפליקציה במצב <b class="ui">Testing</b>, גוגל מנתקת את ההתחברות כל 7 ימים. במצב <b class="ui">In production</b> זה לא קורה. אין צורך לשלוח את האפליקציה לאימות של גוגל — זה לשימוש אישי שלכם.</p>
+  <p class="note">חשוב: אם משאירים את האפליקציה במצב <b class="ui">Testing</b>, גוגל מנתקת את ההתחברות כל 7 ימים. במצב <b class="ui">In production</b> זה לא קורה. בלי אימות של גוגל אפשר עד 100 משתמשים, וכל אחד מהם יראה מסך אזהרה בהתחברות (ראו שלב 5).</p>
 
   <h2>4. יצירת מזהה (Client ID)</h2>
   <p>בלשונית <a href="https://console.cloud.google.com/auth/clients" target="_blank">Clients</a> לחצו <b class="ui">Create client</b>, בחרו <b class="ui">Application type: Desktop app</b>, תנו שם ולחצו <b class="ui">Create</b>. בחלון שנפתח לחצו <b class="ui">Download JSON</b> ושמרו את הקובץ.</p>
 
-  <h2>5. חיבור בווידג'ט</h2>
-  <p>בווידג'ט לחצו <b class="ui">בחר קובץ הרשאות (JSON)</b> ובחרו את הקובץ שהורדתם. אחר כך לחצו <b class="ui">התחבר עם גוגל</b>.</p>
-  <p>בדפדפן תופיע הודעה <b class="ui">Google hasn't verified this app</b> — זה צפוי, כי זו אפליקציה שיצרתם בעצמכם. לחצו <b class="ui">Advanced</b> ואז <b class="ui">Go to … (unsafe)</b>, ואשרו את שתי ההרשאות (צפייה ברשימת היומנים, וצפייה ועריכה של אירועים).</p>
-  <p>זהו. ההתחברות נשמרת מוצפנת במחשב שלכם, והמידע עובר רק ביניכם לבין גוגל.</p>
+  <h2>5. הכנסת הקובץ לתוכנה</h2>
+  <p>שמרו את הקובץ שהורדתם בתיקיית הפרויקט, בתוך התיקייה <code>assets</code>, בשם <code>google-client.json</code>, ובנו מחדש את קובץ ההתקנה עם <code>npm run dist</code>. הבנייה נעצרת עם הודעה אם הקובץ חסר.</p>
+  <p>מי שמתקין את התוכנה יראה בהתחברות הודעה <b class="ui">Google hasn't verified this app</b> — זה צפוי לאפליקציה שלא עברה אימות של גוגל. כדאי להגיד להם מראש ללחוץ <b class="ui">Advanced</b> ואז <b class="ui">Go to … (unsafe)</b>, ולאשר את שתי ההרשאות (צפייה ברשימת היומנים, וצפייה ועריכה של אירועים).</p>
+  <p>כל משתמש מאשר גישה רק ליומן שלו. ההתחברות נשמרת מוצפנת במחשב שלו, והמידע עובר רק בינו לבין גוגל.</p>
 </body>
 </html>

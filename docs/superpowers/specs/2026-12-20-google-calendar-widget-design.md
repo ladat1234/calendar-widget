@@ -104,6 +104,14 @@ button that copies it there). Scope: `https://www.googleapis.com/auth/calendar.e
 so refresh tokens don't expire after 7 days (the unverified-app warning is expected for
 personal use).
 
+### Distribution (decided 2026-12-20, after the first build)
+
+The app is shared with other people, so the distributor's Desktop-app OAuth client ships inside
+the installer as `assets/google-client.json` (gitignored; `npm run dist` refuses to build without it).
+End users only click "התחבר עם גוגל" and approve in the browser. A file picked in the widget
+(`userData/credentials.json`) still overrides the bundled one. While Google has not verified the
+app: at most 100 users, and each sees the "unverified app" screen once at login.
+
 ## Error handling
 
 - Offline / network error: keep showing cached data, small "לא מקוון" indicator, retry on next trigger.
