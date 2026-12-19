@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>חיבור ליומן גוגל — מדריך</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.6; max-width: 640px; margin: 0 auto; padding: 24px 28px 40px; }
+    h1 { font-size: 22px; } h2 { font-size: 16px; margin-top: 22px; }
+    code, b.ui { background: rgba(128,128,128,.15); padding: 1px 6px; border-radius: 5px; direction: ltr; unicode-bidi: isolate; }
+    .note { background: rgba(255, 196, 0, .15); border-radius: 10px; padding: 10px 14px; }
+    a { color: #0a84ff; }
+  </style>
+</head>
+<body>
+  <h1>חיבור הווידג'ט ליומן גוגל</h1>
+  <p>עושים את זה פעם אחת בלבד (בערך 10 דקות). בסוף תקבלו קובץ JSON שהווידג'ט משתמש בו כדי לבקש מכם הרשאה ליומן.</p>
+
+  <h2>1. יצירת פרויקט</h2>
+  <p>היכנסו ל-<a href="https://console.cloud.google.com/projectcreate" target="_blank">Google Cloud Console</a> עם חשבון הגוגל שלכם, תנו לפרויקט שם (למשל <code>Calendar Widget</code>) ולחצו <b class="ui">Create</b>.</p>
+
+  <h2>2. הפעלת Google Calendar API</h2>
+  <p>פתחו את <a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank">דף ה-API של Google Calendar</a>, ודאו שהפרויקט החדש נבחר למעלה, ולחצו <b class="ui">Enable</b>.</p>
+
+  <h2>3. מסך ההסכמה (OAuth consent screen)</h2>
+  <p>פתחו את <a href="https://console.cloud.google.com/auth/overview" target="_blank">Google Auth Platform</a> ולחצו <b class="ui">Get started</b>. מלאו שם לאפליקציה ואת המייל שלכם, ב-<b class="ui">Audience</b> בחרו <b class="ui">External</b>, ואשרו.</p>
+  <p>אחר כך, בלשונית <b class="ui">Audience</b>, לחצו <b class="ui">Publish app</b> כדי להעביר את האפליקציה למצב <b class="ui">In production</b>.</p>
+  <p class="note">חשוב: אם משאירים את האפליקציה במצב <b class="ui">Testing</b>, גוגל מנתקת את ההתחברות כל 7 ימים. במצב <b class="ui">In production</b> זה לא קורה. אין צורך לשלוח את האפליקציה לאימות של גוגל — זה לשימוש אישי שלכם.</p>
+
+  <h2>4. יצירת מזהה (Client ID)</h2>
+  <p>בלשונית <a href="https://console.cloud.google.com/auth/clients" target="_blank">Clients</a> לחצו <b class="ui">Create client</b>, בחרו <b class="ui">Application type: Desktop app</b>, תנו שם ולחצו <b class="ui">Create</b>. בחלון שנפתח לחצו <b class="ui">Download JSON</b> ושמרו את הקובץ.</p>
+
+  <h2>5. חיבור בווידג'ט</h2>
+  <p>בווידג'ט לחצו <b class="ui">בחר קובץ הרשאות (JSON)</b> ובחרו את הקובץ שהורדתם. אחר כך לחצו <b class="ui">התחבר עם גוגל</b>.</p>
+  <p>בדפדפן תופיע הודעה <b class="ui">Google hasn't verified this app</b> — זה צפוי, כי זו אפליקציה שיצרתם בעצמכם. לחצו <b class="ui">Advanced</b> ואז <b class="ui">Go to … (unsafe)</b>, ואשרו את שתי ההרשאות (צפייה ברשימת היומנים, וצפייה ועריכה של אירועים).</p>
+  <p>זהו. ההתחברות נשמרת מוצפנת במחשב שלכם, והמידע עובר רק ביניכם לבין גוגל.</p>
+</body>
+</html>
