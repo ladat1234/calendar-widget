@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+  <title>הגדרות ווידג'ט יומן</title>
+  <link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <h1>הגדרות</h1>
+
+  <section>
+    <h2>חשבון גוגל</h2>
+    <p id="accountStatus" class="muted"></p>
+    <div class="buttons">
+      <button id="loginBtn" class="btn">התחבר</button>
+      <button id="logoutBtn" class="btn secondary">התנתק</button>
+      <button id="credsBtn" class="btn secondary">בחר קובץ הרשאות</button>
+      <button id="guideBtn" class="link">מדריך חיבור</button>
+    </div>
+    <p id="accountError" class="error"></p>
+  </section>
+
+  <section>
+    <h2>יומנים מוצגים</h2>
+    <div id="calendars" class="list"></div>
+  </section>
+
+  <section>
+    <h2>מראה</h2>
+    <label class="row">ערכת נושא
+      <select data-key="theme"><option value="system">לפי Windows</option><option value="light">בהיר</option><option value="dark">כהה</option></select>
+    </label>
+    <label class="row">טשטוש רקע (אפקט זכוכית) <input type="checkbox" data-key="blur"></label>
+    <label class="row">אטימות רקע
+      <span class="range"><input type="range" min="0" max="100" data-key="opacity"><output data-out="opacity" data-suffix="%"></output></span>
+    </label>
+    <div class="row">צבע הדגשה <span class="swatches" id="swatches"></span><input type="color" data-key="accent"></div>
+    <label class="row"><span>עיגול פינות <small>(כשהטשטוש כבוי)</small></span>
+      <span class="range"><input type="range" min="0" max="32" data-key="radius"><output data-out="radius" data-suffix="px"></output></span>
+    </label>
+    <label class="row">גודל טקסט
+      <span class="range"><input type="range" min="80" max="140" step="5" data-key="fontScale"><output data-out="fontScale" data-suffix="%"></output></span>
+    </label>
+  </section>
+
+  <section>
+    <h2>מיקום וגודל</h2>
+    <label class="row">שכבה
+      <select data-key="layer">
+        <option value="desktop">על שולחן העבודה (מאחורי חלונות)</option>
+        <option value="normal">רגיל</option>
+        <option value="top">תמיד למעלה</option>
+      </select>
+    </label>
+    <label class="row">נעילת מיקום וגודל <input type="checkbox" data-key="locked"></label>
+    <label class="row">הצמדה לקצוות המסך <input type="checkbox" data-key="snap"></label>
+    <label class="row">רוחב <span class="range"><input type="range" min="260" max="700" step="10" id="widthIn"><output id="widthOut"></output></span></label>
+    <label class="row">גובה <span class="range"><input type="range" min="300" max="1100" step="10" id="heightIn"><output id="heightOut"></output></span></label>
+    <div class="buttons"><button id="resetPosBtn" class="btn secondary">החזר למיקום ברירת המחדל</button></div>
+  </section>
+
+  <section>
+    <h2>תוכן</h2>
+    <label class="row">ימים קדימה ברשימה
+      <span class="range"><input type="range" min="1" max="30" data-key="agendaDays"><output data-out="agendaDays"></output></span>
+    </label>
+    <label class="row">רענון כל
+      <select data-key="refreshMinutes" data-type="number">
+        <option value="1">דקה</option><option value="5">5 דקות</option><option value="15">15 דקות</option><option value="30">30 דקות</option><option value="60">שעה</option>
+      </select>
+    </label>
+  </section>
+
+  <section>
+    <h2>מערכת</h2>
+    <label class="row"><span>הפעלה עם Windows <small>(בגרסה המותקנת)</small></span><input type="checkbox" data-key="startWithWindows"></label>
+    <label class="row">קיצור להצגה / הסתרה <input type="text" id="shortcutIn" readonly placeholder="לחץ צירוף מקשים"></label>
+  </section>
+
+  <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+:root { color-scheme: light dark; --accent: #0a84ff; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 13px;
+  margin: 0; padding: 20px 22px 30px; background: #f2f2f7; color: #1d1d1f;
+}
+section { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+@media (prefers-color-scheme: dark) {
+  body { background: #1c1c1e; color: #f5f5f7; }
+  section { background: #2c2c2e; }
+  .muted { color: #aaa; }
+}
+h1 { font-size: 22px; margin: 0 0 14px; }
+h2 { font-size: 13px; margin: 0 0 8px; opacity: .6; font-weight: 600; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid rgba(128, 128, 128, .15); }
+.row:last-child { border-bottom: none; }
+.range { display: flex; align-items: center; gap: 8px; }
+.range input { width: 150px; accent-color: var(--accent); }
+output { min-width: 42px; text-align: left; font-variant-numeric: tabular-nums; opacity: .7; }
+select, input[type=text] { font: inherit; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(128, 128, 128, .35); background: transparent; color: inherit; }
+input[type=text] { width: 150px; text-align: center; direction: ltr; }
+input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; align-items: center; }
+.btn { border: none; background: var(--accent); color: #fff; padding: 6px 12px; border-radius: 8px; font: inherit; font-weight: 600; cursor: pointer; }
+.btn:disabled { opacity: .5; }
+.btn.secondary { background: rgba(128, 128, 128, .18); color: inherit; }
+.link { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; }
+.error { color: #ff453a; margin: 6px 0 0; }
+.error:empty { display: none; }
+.muted { color: #666; margin: 0 0 6px; }
+.swatches { display: flex; gap: 5px; margin-inline-start: auto; }
+.swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.swatch.active { border-color: currentColor; }
+input[type=color] { width: 28px; height: 22px; border: none; padding: 0; background: none; }
+.list { display: flex; flex-direction: column; gap: 6px; }
+.cal { display: flex; align-items: center; gap: 8px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+small { opacity: .6; }
