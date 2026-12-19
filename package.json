@@ -1,0 +1,44 @@
+{
+  "name": "calendar-widget",
+  "productName": "Calendar Widget",
+  "version": "1.0.0",
+  "description": "Google Calendar desktop widget for Windows",
+  "main": "main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "icon": "node scripts/make-icon.js",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "local.calendar-widget",
+    "productName": "Calendar Widget",
+    "files": [
+      "main/**",
+      "renderer/**",
+      "lib/**",
+      "preload.js",
+      "assets/**",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "koffi": "^3.5.1"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "allowScripts": {
+    "koffi@3.5.1": true,
+    "electron-winstaller@5.4.0": true
+  }
+}
