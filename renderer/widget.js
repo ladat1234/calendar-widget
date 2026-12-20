@@ -52,6 +52,7 @@
     }, onSelectDay);
     renderAgenda(tk);
     renderStatus();
+    DayPopover.refresh();
   }
 
   function cta(text, buttons) {
@@ -140,7 +141,14 @@
     EventDialog.showForm({ mode: 'create', date: selectedKey || Dates.dateKey(new Date()) }, ctx);
   });
   $('settingsBtn').addEventListener('click', () => api.openSettings());
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') EventDialog.close(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { DayPopover.hide(); EventDialog.close(); } });
+  DayPopover.init({
+    root: document.getElementById('root'), daysEl: els.days, ctx,
+    getData: (key) => ({
+      events: state && state.status !== 'needsSetup' && state.status !== 'needsAuth' ? Dates.eventsByDay(state.events)[key] || [] : [],
+      todayKey: Dates.dateKey(new Date()), hebrew: !!(settings && settings.hebrewDates),
+    }),
+  });
   window.addEventListener('online', () => api.refresh());
 
   setInterval(() => {

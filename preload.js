@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('widgetApi', {
   chooseCredentials: () => ipcRenderer.invoke('auth:chooseCredentials'),
   createEvent: (calendarId, body) => ipcRenderer.invoke('event:create', { calendarId, body }),
   updateEvent: (calendarId, eventId, body) => ipcRenderer.invoke('event:update', { calendarId, eventId, body }),
+  getRecurrence: (calendarId, eventId) => ipcRenderer.invoke('event:recurrence', { calendarId, eventId }),
   deleteEvent: (calendarId, eventId) => ipcRenderer.invoke('event:delete', { calendarId, eventId }),
   openExternal: (url) => ipcRenderer.invoke('shell:open', url),
   openSettings: () => ipcRenderer.invoke('settings:open'),

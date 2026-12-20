@@ -12,6 +12,7 @@ window.MonthGrid = {
     while (cells.slice(-7).every((c) => !c.inMonth)) cells = cells.slice(0, -7);
     daysEl.replaceChildren(...cells.map((c) => {
       const el = document.createElement('div');
+      el.dataset.key = c.key;
       el.className = 'day' + (c.inMonth ? '' : ' out') + (c.isToday ? ' today' : '') + (c.key === selectedKey ? ' selected' : '');
       const num = document.createElement('span');
       num.className = 'num';

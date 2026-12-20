@@ -85,6 +85,7 @@ body.locked #header { -webkit-app-region: no-drag; }
 .btn:disabled { opacity: .5; cursor: default; }
 .btn.secondary { background: var(--hover); color: var(--fg); }
 .btn.danger { background: #ff3b30; }
+.btn.small { padding: 4px 10px; font-size: .85em; }
 .link { background: none; border: none; color: var(--accent); cursor: pointer; font: inherit; }
 #overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, .18); display: flex; align-items: flex-end; padding: 10px; }
 .dialog { width: 100%; max-height: 100%; overflow: auto; background: var(--panel); border-radius: 14px; padding: 14px; box-shadow: 0 8px 30px rgba(0, 0, 0, .25); }
@@ -95,12 +96,52 @@ body.locked #header { -webkit-app-region: no-drag; }
 .cal-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .confirm-text { font-size: .9em; }
 .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-size: .85em; color: var(--fg2); }
-.field input, .field select {
+.field input, .field select, .field textarea {
   font: inherit; color: var(--fg); background: var(--hover); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; outline: none;
 }
-.field input:focus, .field select:focus { border-color: var(--accent); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
 .inline { display: flex; gap: 8px; }
 .inline .field { flex: 1; }
 .check { display: flex; align-items: center; gap: 6px; font-size: .85em; margin-bottom: 8px; }
 .error { color: #ff453a; font-size: .85em; margin-top: 6px; }
 .error:empty { display: none; }
+
+/* Google-style event card, used in the hover card and the details dialog */
+.spacer { flex: 1; }
+.ev-card { user-select: text; }
+.ev-tools { display: flex; align-items: center; gap: 2px; margin: -4px -4px 6px; min-height: 26px; }
+.ev-tools .confirm-text { margin-inline-end: 6px; }
+.ev-tools .btn { margin-inline-start: 4px; }
+.ev-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px; }
+.ev-sq { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; margin-top: 5px; }
+.ev-titles { min-width: 0; }
+.ev-title { font-size: 1.15em; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ev-when { color: var(--fg2); font-size: .86em; margin-top: 2px; }
+.ev-line { display: flex; gap: 10px; align-items: flex-start; font-size: .86em; margin-top: 6px; }
+.ev-line svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--fg2); margin-top: 2px; }
+.ev-line-text { min-width: 0; overflow-wrap: anywhere; }
+.ev-desc .ev-line-text { white-space: pre-wrap; max-height: 110px; overflow: auto; }
+.day-pop {
+  position: absolute; z-index: 20; overflow-y: auto; background: var(--panel); border-radius: 14px; padding: 10px 12px;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, .28), 0 0 0 1px var(--line); animation: pop-in .12s ease-out;
+}
+@keyframes pop-in { from { opacity: 0; transform: translateY(3px); } }
+.day-pop::-webkit-scrollbar { width: 6px; }
+.day-pop::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pop-day { font-size: .8em; font-weight: 700; color: var(--fg2); }
+.pop-day.is-today { color: var(--accent); }
+.pop-empty { color: var(--fg3); font-size: .88em; padding: 6px 0 4px; }
+.ev-card.in-pop { cursor: pointer; padding: 8px 0 4px; border-top: 1px solid var(--line); }
+.ev-card.in-pop .ev-desc .ev-line-text { max-height: 4.2em; overflow: hidden; }
+/* Edit form */
+.dialog.form .form-top { display: flex; align-items: center; margin-bottom: 8px; }
+.dialog.form .form-top h2 { margin: 0; }
+.title-input {
+  width: 100%; font: inherit; font-size: 1.2em; color: var(--fg); background: transparent; border: none;
+  border-bottom: 2px solid var(--line); padding: 4px 2px 6px; margin-bottom: 10px; outline: none;
+}
+.title-input:focus { border-bottom-color: var(--accent); }
+.field textarea { resize: vertical; min-height: 54px; }
+.inline .time-field { flex: 0 0 38%; }
+.note { font-size: .82em; color: var(--fg2); background: var(--hover); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }

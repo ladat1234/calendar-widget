@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, globalShortcut, nativeTheme, powerMonitor, 
 const path = require('path');
 const settings = require('./settings');
 const sync = require('./sync');
+const calendarApi = require('./calendarApi');
 const { createWidgetWindow } = require('./widgetWindow');
 const { createTray } = require('./tray');
 const updater = require('./updater');
@@ -159,6 +160,9 @@ function registerIpc() {
   });
   ipcMain.handle('event:create', (_e, { calendarId, body }) => sync.createEvent(calendarId, body));
   ipcMain.handle('event:update', (_e, { calendarId, eventId, body }) => sync.updateEvent(calendarId, eventId, body));
+  ipcMain.handle('event:recurrence', async (_e, { calendarId, eventId }) => {
+    try { return (await calendarApi.getEvent(calendarId, eventId)).recurrence || []; } catch { return []; }
+  });
   ipcMain.handle('event:delete', (_e, { calendarId, eventId }) => sync.deleteEvent(calendarId, eventId));
   ipcMain.handle('shell:open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
   ipcMain.handle('settings:open', () => openSettings());

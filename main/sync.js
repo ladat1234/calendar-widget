@@ -42,7 +42,7 @@ async function doSync() {
     const timeMin = Dates.keyToDate(need.startKey).toISOString();
     const timeMax = Dates.keyToDate(need.endKey).toISOString();
     const lists = await Promise.all(calendars.filter((c) => !hidden.has(c.id)).map(async (c) =>
-      (await api.listEvents(c.id, timeMin, timeMax)).map((e) => ({ ...e, calendarId: c.id, color: c.color, calendarName: c.name, canEdit: c.canEdit }))));
+      (await api.listEvents(c.id, timeMin, timeMax)).map((e) => ({ ...e, calendarId: c.id, color: c.color, calendarName: c.name, canEdit: c.canEdit, defaultReminders: c.defaultReminders }))));
     const events = lists.flat();
     const lastSync = Date.now();
     cache.write({ calendars, events, range: need, lastSync });

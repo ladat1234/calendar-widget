@@ -41,6 +41,7 @@ async function listCalendars() {
     color: c.backgroundColor || '#4285f4',
     canEdit: c.accessRole === 'owner' || c.accessRole === 'writer',
     primary: !!c.primary,
+    defaultReminders: c.defaultReminders || [],
   }));
 }
 
@@ -53,12 +54,15 @@ async function listEvents(calendarId, timeMin, timeMax) {
     .map((e) => ({
       id: e.id, summary: e.summary || '', start: e.start, end: e.end, location: e.location || '',
       description: e.description || '', htmlLink: e.htmlLink || '', recurringEventId: e.recurringEventId || null,
+      reminders: e.reminders || null,
     }));
 }
 
 const calPath = (calendarId) => `/calendars/${encodeURIComponent(calendarId)}/events`;
 const insertEvent = (calendarId, body) => request(calPath(calendarId), { method: 'POST', body });
 const patchEvent = (calendarId, eventId, body) => request(`${calPath(calendarId)}/${encodeURIComponent(eventId)}`, { method: 'PATCH', body });
+// The series an occurrence belongs to, for its recurrence rule.
+const getEvent = (calendarId, eventId) => request(`${calPath(calendarId)}/${encodeURIComponent(eventId)}`);
 const deleteEvent = (calendarId, eventId) => request(`${calPath(calendarId)}/${encodeURIComponent(eventId)}`, { method: 'DELETE' });
 
-module.exports = { ApiError, listCalendars, listEvents, insertEvent, patchEvent, deleteEvent };
+module.exports = { ApiError, listCalendars, listEvents, getEvent, insertEvent, patchEvent, deleteEvent };
