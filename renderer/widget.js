@@ -11,9 +11,47 @@
   let loginBusy = false;
   let errorText = null;
   const ctx = { api, overlay: els.overlay, getState: () => state };
+  const bar = { root: $('bar'), day: $('barDay'), date: $('barDate'), next: $('barNext') };
+  // Compact mode: the window rests as a thin bar (collapsed) and opens while the pointer is on it.
+  let collapsed = false;
+  let pointerInside = false;
+  let expandTimer = null, collapseTimer = null;
+
+  function applyCollapsed(c) {
+    collapsed = !!c;
+    document.body.classList.toggle('collapsed', collapsed);
+    if (collapsed) DayPopover.hide();
+    renderBar();
+  }
+  const canCollapse = () => settings && settings.compact && !collapsed && !pointerInside && !EventDialog.isOpen();
+  function scheduleCollapse(delay) {
+    clearTimeout(collapseTimer);
+    collapseTimer = setTimeout(() => { if (canCollapse()) api.setCompact(true); }, delay);
+  }
+
+  function renderBar() {
+    if (!state || !settings) return;
+    const now = new Date();
+    const tk = Dates.dateKey(now);
+    bar.day.textContent = now.getDate();
+    bar.date.textContent = `${Dates.DAY_NAMES[now.getDay()]}, ${now.getDate()} ב${Dates.MONTHS[now.getMonth()]}`
+      + (settings.hebrewDates ? ' · ' + HebrewDate.hebrewDateLabel(now) : '');
+    bar.next.replaceChildren();
+    if (state.status === 'needsSetup' || state.status === 'needsAuth') return void (bar.next.textContent = 'לא מחובר ליומן');
+    const today = (Dates.eventsByDay(state.events)[tk] || []).filter((ev) => { const sp = Dates.eventSpan(ev); return sp.allDay || sp.end > now; });
+    const next = today.find((ev) => !Dates.eventSpan(ev).allDay) || today[0];
+    if (!next) return void (bar.next.textContent = 'אין עוד אירועים היום');
+    const sp = Dates.eventSpan(next);
+    const dot = document.createElement('i');
+    dot.style.background = next.color;
+    const when = sp.allDay ? '' : sp.start <= now ? 'עכשיו: ' : (sp.startKey === tk ? Dates.hm(sp.start) : Dates.formatEventTime(next, tk)) + ' ';
+    const more = today.length > 1 ? ` (+${today.length - 1})` : '';
+    bar.next.append(dot, when + (next.summary || '(ללא כותרת)') + more);
+  }
 
   function applySettings(s) {
     settings = s;
+    if (s.compact && !collapsed) scheduleCollapse(0);
     const r = document.documentElement.style;
     r.setProperty('--accent', s.accent);
     r.setProperty('--bg-opacity', String(s.opacity / 100));
@@ -53,6 +91,7 @@
     renderAgenda(tk);
     renderStatus();
     DayPopover.refresh();
+    renderBar();
   }
 
   function cta(text, buttons) {
@@ -164,10 +203,18 @@
     render();
   }, 60000);
 
+  bar.root.addEventListener('mouseenter', () => { clearTimeout(expandTimer); expandTimer = setTimeout(() => api.setCompact(false), 80); });
+  bar.root.addEventListener('mouseleave', () => clearTimeout(expandTimer));
+  document.documentElement.addEventListener('mouseenter', () => { pointerInside = true; clearTimeout(collapseTimer); });
+  document.documentElement.addEventListener('mouseleave', () => { pointerInside = false; clearTimeout(expandTimer); scheduleCollapse(600); });
+  window.addEventListener('eventdialog:closed', () => scheduleCollapse(600));
+  api.onCompact(applyCollapsed);
+
   api.onState((s) => { state = s; render(); });
   api.onSettings(applySettings);
-  Promise.all([api.getState(), api.getSettings()]).then(([s, st]) => {
+  Promise.all([api.getState(), api.getSettings(), api.getCompact()]).then(([s, st, c]) => {
     state = s;
+    applyCollapsed(c);
     api.setView(view.year, view.month);
     applySettings(st);
   });

@@ -1,6 +1,7 @@
 const { BrowserWindow, screen, shell } = require('electron');
 const path = require('path');
 const settings = require('./settings');
+const compactMode = require('./compactMode');
 const { snapBounds, ensureVisible } = require('../lib/geometry');
 const { DEFAULT_SIZE } = require('../lib/settingsSchema');
 
@@ -47,6 +48,7 @@ function createWidgetWindow(LayerController = NoopLayer) {
     layer.apply(s.layer);
   });
   win.on('moved', () => {
+    if (win.compactCollapsed) return;
     let nb = win.getBounds();
     if (settings.get().snap) {
       const sb = snapBounds(nb, screen.getDisplayMatching(nb).workArea, 16);
@@ -54,9 +56,11 @@ function createWidgetWindow(LayerController = NoopLayer) {
     }
     settings.update({ bounds: nb });
   });
-  win.on('resized', () => settings.update({ bounds: win.getBounds() }));
+  win.on('resized', () => { if (!win.compactCollapsed) settings.update({ bounds: win.getBounds() }); });
   win.on('closed', () => layer.dispose());
   if (!s.bounds) settings.update({ bounds });
+  // Compact mode starts as the bar, before the window is first shown.
+  compactMode.setCollapsed(win, true);
   return win;
 }
 

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { snapBounds, ensureVisible } = require('../lib/geometry');
+const { snapBounds, ensureVisible, barBounds } = require('../lib/geometry');
 
 const WA = { x: 0, y: 0, width: 1920, height: 1040 };
 const SIZE = { width: 340, height: 580 };
@@ -22,4 +22,9 @@ test('ensureVisible keeps visible bounds, including on a second monitor', () => 
 test('ensureVisible moves off-screen or missing bounds to the right side of the primary work area', () => {
   assert.deepEqual(ensureVisible({ x: 5000, y: 100, width: 340, height: 580 }, [WA], SIZE), { x: 1556, y: 24, width: 340, height: 580 });
   assert.deepEqual(ensureVisible(null, [WA], SIZE), { x: 1556, y: 24, width: 340, height: 580 });
+});
+
+test('barBounds keeps the bar at the edge nearer the screen edge', () => {
+  assert.deepEqual(barBounds({ x: 1500, y: 24, width: 340, height: 580 }, WA, 40), { x: 1500, y: 24, width: 340, height: 40 });
+  assert.deepEqual(barBounds({ x: 10, y: 440, width: 340, height: 580 }, WA, 40), { x: 10, y: 980, width: 340, height: 40 });
 });

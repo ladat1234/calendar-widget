@@ -145,3 +145,21 @@ body.locked #header { -webkit-app-region: no-drag; }
 .field textarea { resize: vertical; min-height: 54px; }
 .inline .time-field { flex: 0 0 38%; }
 .note { font-size: .82em; color: var(--fg2); background: var(--hover); border-radius: 8px; padding: 6px 8px; margin-bottom: 8px; }
+
+/* Compact mode: the thin bar */
+#bar {
+  display: none; height: 100%; align-items: center; gap: 10px; padding: 0 12px; overflow: hidden;
+  background: rgba(var(--base), var(--bg-opacity)); border-radius: var(--radius); cursor: default;
+}
+body.blur #bar { border-radius: 0; }
+body.collapsed #bar { display: flex; }
+body.collapsed #root { display: none; }
+.bar-day {
+  width: 26px; height: 26px; flex-shrink: 0; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: .95em; font-variant-numeric: tabular-nums;
+}
+.bar-text { min-width: 0; flex: 1; line-height: 1.25; }
+.bar-date, .bar-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-date { font-weight: 600; font-size: .92em; }
+.bar-next { font-size: .78em; color: var(--fg2); }
+.bar-next i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-inline-end: 5px; vertical-align: 1px; }

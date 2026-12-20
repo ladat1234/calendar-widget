@@ -35,3 +35,9 @@ test('bounds validation', () => {
   assert.equal(normalizeSettings({ bounds: { x: 1, y: 2 } }).bounds, null);
   assert.deepEqual(normalizeSettings({ bounds: { x: 1.4, y: 2, width: 100, height: 900 } }).bounds, { x: 1, y: 2, width: 260, height: 900 });
 });
+
+test('compact mode is off by default and keeps booleans only', () => {
+  assert.equal(normalizeSettings({}).compact, false);
+  assert.equal(normalizeSettings({ compact: true }).compact, true);
+  assert.equal(normalizeSettings({ compact: 1 }).compact, false);
+});

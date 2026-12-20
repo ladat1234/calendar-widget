@@ -71,6 +71,7 @@ window.EventDialog = (() => {
     if (!ctx) return;
     ctx.overlay.hidden = true;
     ctx.overlay.replaceChildren();
+    window.dispatchEvent(new Event('eventdialog:closed'));
   }
   const isOpen = () => !!ctx && !ctx.overlay.hidden;
 

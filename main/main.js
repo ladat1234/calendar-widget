@@ -6,6 +6,7 @@ const calendarApi = require('./calendarApi');
 const { createWidgetWindow } = require('./widgetWindow');
 const { createTray } = require('./tray');
 const updater = require('./updater');
+const compactMode = require('./compactMode');
 const { ensureVisible } = require('../lib/geometry');
 const { DEFAULT_SIZE } = require('../lib/settingsSchema');
 
@@ -109,13 +110,20 @@ function applyLogin(s) {
 function onSettingsChanged(s, prev) {
   nativeTheme.themeSource = s.theme;
   if (s.bounds === null) {
+    if (widget && !widget.isDestroyed()) compactMode.markExpanded(widget);
     const nb = ensureVisible(null, screen.getAllDisplays().map((d) => d.workArea), DEFAULT_SIZE);
     if (widget && !widget.isDestroyed()) widget.setBounds(nb);
     settings.update({ bounds: nb });
     return;
   }
   broadcast('settings', s);
+  if (!s.compact && prev.compact && widget && !widget.isDestroyed()) compactMode.setCollapsed(widget, false);
   if (s.blur !== prev.blur) recreateWidget();
+  else if (widget && !widget.isDestroyed() && widget.compactCollapsed) {
+    // The bar keeps its size; the full bounds and resizing apply the next time it opens.
+    if (s.layer !== prev.layer) widget.layer.apply(s.layer);
+    if (s.locked !== prev.locked) widget.setMovable(!s.locked);
+  }
   else if (widget && !widget.isDestroyed()) {
     if (s.layer !== prev.layer) widget.layer.apply(s.layer);
     if (s.locked !== prev.locked) { widget.setMovable(!s.locked); widget.setResizable(!s.locked); }
@@ -164,6 +172,8 @@ function registerIpc() {
     try { return (await calendarApi.getEvent(calendarId, eventId)).recurrence || []; } catch { return []; }
   });
   ipcMain.handle('event:delete', (_e, { calendarId, eventId }) => sync.deleteEvent(calendarId, eventId));
+  ipcMain.handle('compact:get', (e) => !!(BrowserWindow.fromWebContents(e.sender) || {}).compactCollapsed);
+  ipcMain.handle('compact:set', (e, collapsed) => compactMode.setCollapsed(BrowserWindow.fromWebContents(e.sender), collapsed));
   ipcMain.handle('shell:open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
   ipcMain.handle('settings:open', () => openSettings());
   ipcMain.handle('setup:open', () => openSetupGuide());
