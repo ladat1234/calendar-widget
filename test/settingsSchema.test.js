@@ -15,6 +15,13 @@ test('numbers are clamped and invalid values fall back', () => {
   assert.equal(normalizeSettings({ fontScale: 10 }).fontScale, 80);
 });
 
+test('grid events and Hebrew dates are off by default and keep booleans only', () => {
+  assert.equal(normalizeSettings({}).showEventsInGrid, false);
+  assert.equal(normalizeSettings({}).hebrewDates, false);
+  assert.equal(normalizeSettings({ showEventsInGrid: true, hebrewDates: true }).hebrewDates, true);
+  assert.equal(normalizeSettings({ showEventsInGrid: 'yes' }).showEventsInGrid, false);
+});
+
 test('enums, colours, shortcut, calendars', () => {
   assert.equal(normalizeSettings({ layer: 'weird' }).layer, 'desktop');
   assert.equal(normalizeSettings({ theme: 'dark' }).theme, 'dark');

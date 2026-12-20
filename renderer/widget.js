@@ -40,7 +40,16 @@
     year.className = 'year';
     year.textContent = view.year;
     els.title.replaceChildren(name, year);
-    MonthGrid.render(els.days, els.weekdays, { year: view.year, month: view.month, todayKey: tk, selectedKey, eventsByDay: Dates.eventsByDay(state.events) }, onSelectDay);
+    if (settings.hebrewDates) {
+      const heb = document.createElement('div');
+      heb.className = 'heb-month';
+      heb.textContent = HebrewDate.hebrewMonthRange(view.year, view.month);
+      els.title.appendChild(heb);
+    }
+    MonthGrid.render(els.days, els.weekdays, {
+      year: view.year, month: view.month, todayKey: tk, selectedKey, eventsByDay: Dates.eventsByDay(state.events),
+      showEvents: settings.showEventsInGrid, hebrew: settings.hebrewDates,
+    }, onSelectDay);
     renderAgenda(tk);
     renderStatus();
   }
@@ -79,7 +88,7 @@
       return els.agenda.replaceChildren(e);
     }
     const groups = selectedKey ? Dates.buildAgenda(state.events, selectedKey, 1) : Dates.buildAgenda(state.events, tk, settings.agendaDays);
-    Agenda.render(els.agenda, { groups, todayKey: tk, now: new Date(), selectedKey }, (ev) => EventDialog.showDetails(ev, ctx));
+    Agenda.render(els.agenda, { groups, todayKey: tk, now: new Date(), selectedKey, hebrew: settings.hebrewDates }, (ev) => EventDialog.showDetails(ev, ctx));
   }
 
   function renderStatus() {

@@ -1,10 +1,11 @@
 window.Agenda = {
-  render(container, { groups, todayKey, now, selectedKey }, onEventClick) {
+  render(container, { groups, todayKey, now, selectedKey, hebrew }, onEventClick) {
+    const label = (key) => Dates.dayLabel(key, todayKey) + (hebrew ? ' · ' + HebrewDate.hebrewDateLabel(Dates.keyToDate(key)) : '');
     container.replaceChildren();
     if (!groups.length) {
       if (selectedKey) {
         const h = document.createElement('h3');
-        h.textContent = Dates.dayLabel(selectedKey, todayKey);
+        h.textContent = label(selectedKey);
         const sec = document.createElement('div');
         sec.className = 'agenda-day';
         sec.appendChild(h);
@@ -20,7 +21,7 @@ window.Agenda = {
       const sec = document.createElement('div');
       sec.className = 'agenda-day';
       const h = document.createElement('h3');
-      h.textContent = Dates.dayLabel(g.key, todayKey);
+      h.textContent = label(g.key);
       if (g.key === todayKey) h.classList.add('is-today');
       sec.appendChild(h);
       for (const ev of g.events) {
