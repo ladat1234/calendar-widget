@@ -1,4 +1,7 @@
 const koffi = require('koffi');
+const { desktopStillShown } = require('../lib/desktopShown');
+
+const RECT = koffi.struct({ left: 'long', top: 'long', right: 'long', bottom: 'long' });
 
 let user32 = null;
 function lib() {
@@ -9,6 +12,10 @@ function lib() {
       GetForegroundWindow: u.func('intptr_t __stdcall GetForegroundWindow()'),
       GetWindow: u.func('intptr_t __stdcall GetWindow(intptr_t hWnd, uint32_t uCmd)'),
       GetClassNameW: u.func('int __stdcall GetClassNameW(intptr_t hWnd, _Out_ uint16_t *lpClassName, int nMaxCount)'),
+      IsWindowVisible: u.func('bool __stdcall IsWindowVisible(intptr_t hWnd)'),
+      GetWindowLongPtrW: u.func('intptr_t __stdcall GetWindowLongPtrW(intptr_t hWnd, int nIndex)'),
+      GetWindowRect: u.func('__stdcall', 'GetWindowRect', 'bool', ['intptr_t', koffi.out(koffi.pointer(RECT))]),
+      DwmGetWindowAttribute: koffi.load('dwmapi.dll').func('int __stdcall DwmGetWindowAttribute(intptr_t hwnd, uint32_t attr, _Out_ int *pv, uint32_t cb)'),
     };
   }
   return user32;
@@ -17,9 +24,11 @@ function lib() {
 const HWND_BOTTOM = 1;
 const HWND_TOPMOST = -1;
 const HWND_NOTOPMOST = -2;
+const GW_HWNDNEXT = 2; // the window below
 const GW_HWNDPREV = 3; // the window above
-// While one of these is the foreground window the user is looking at the desktop ("Show desktop" is on).
-const DESKTOP_CLASSES = ['Progman', 'WorkerW', 'Shell_TrayWnd'];
+const GWL_EXSTYLE = -20;
+const WS_EX_TOPMOST = 0x8;
+const DWMWA_CLOAKED = 14;
 const SWP_FLAGS = 0x0001 | 0x0002 | 0x0010; // NOSIZE | NOMOVE | NOACTIVATE
 
 function hwndOf(win) {
@@ -51,6 +60,29 @@ function desktopIsAbove(win) {
     if (className(h) === 'Progman') return true;
   }
   return false;
+}
+
+function describe(h) {
+  const u = lib();
+  const rect = {};
+  u.GetWindowRect(h, rect);
+  const cloaked = [0];
+  u.DwmGetWindowAttribute(h, DWMWA_CLOAKED, cloaked, 4);
+  return {
+    cls: className(h),
+    visible: u.IsWindowVisible(h),
+    cloaked: cloaked[0] !== 0,
+    topmost: (Number(u.GetWindowLongPtrW(h, GWL_EXSTYLE)) & WS_EX_TOPMOST) !== 0,
+    empty: rect.right <= rect.left || rect.bottom <= rect.top,
+  };
+}
+
+// The windows under the widget, nearest first, until the first ordinary one decides the answer.
+function* windowsBelow(win) {
+  const u = lib();
+  for (let h = u.GetWindow(hwndOf(win), GW_HWNDNEXT), i = 0; h && i < 500; h = u.GetWindow(h, GW_HWNDNEXT), i++) {
+    yield describe(h);
+  }
 }
 
 // Windows won't let a background app move a window above the foreground window (the desktop, during
@@ -108,7 +140,7 @@ class LayerController {
       if (desktopIsAbove(this.win)) {
         raiseAboveDesktop(this.win);
         this.raisedForDesktop = true;
-      } else if (this.raisedForDesktop && !DESKTOP_CLASSES.includes(className(fg))) {
+      } else if (this.raisedForDesktop && !desktopStillShown(windowsBelow(this.win))) {
         this.raisedForDesktop = false;
         sendToBottom(this.win);
       }
