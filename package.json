@@ -1,6 +1,6 @@
 {
   "name": "calendar-widget",
-  "productName": "Calendar Widget",
+  "productName": "ווידג׳ט יומן",
   "version": "1.0.0",
   "description": "Google Calendar desktop widget for Windows",
   "main": "main/main.js",
@@ -15,7 +15,7 @@
   },
   "build": {
     "appId": "local.calendar-widget",
-    "productName": "Calendar Widget",
+    "productName": "ווידג׳ט יומן",
     "files": [
       "main/**",
       "renderer/**",
@@ -35,11 +35,12 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "OWNER",
+        "owner": "ladat1234",
         "repo": "calendar-widget",
         "releaseType": "draft"
       }
-    ]
+    ],
+    "artifactName": "Calendar-Widget-Setup-${version}.${ext}"
   },
   "dependencies": {
     "electron-updater": "^6.8.11",

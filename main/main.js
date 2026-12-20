@@ -13,6 +13,8 @@ try { auth = require('./auth'); } catch { /* added in Task 6 */ }
 let LayerController;
 try { ({ LayerController } = require('./windowLayer')); } catch { /* added in Task 5 */ }
 
+// The settings folder keeps its original name, so renaming the app doesn't lose settings or the Google login.
+app.setPath('userData', path.join(app.getPath('appData'), 'Calendar Widget'));
 if (!app.requestSingleInstanceLock()) app.quit();
 // Same id as build.appId, so Windows shows the update notification under this app.
 app.setAppUserModelId('local.calendar-widget');
