@@ -9,7 +9,9 @@
     "test": "node --test",
     "icon": "node scripts/make-icon.js",
     "dist": "electron-builder --win nsis --publish never",
-    "predist": "node scripts/check-client.js"
+    "predist": "node scripts/check-client.js",
+    "release": "electron-builder --win nsis --publish always",
+    "prerelease": "node scripts/check-client.js && node scripts/check-release.js"
   },
   "build": {
     "appId": "local.calendar-widget",
@@ -30,9 +32,17 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
     },
-    "publish": null
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "OWNER",
+        "repo": "calendar-widget",
+        "releaseType": "draft"
+      }
+    ]
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "koffi": "^3.5.1"
   },
   "devDependencies": {

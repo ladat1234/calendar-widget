@@ -4,6 +4,7 @@ const settings = require('./settings');
 const sync = require('./sync');
 const { createWidgetWindow } = require('./widgetWindow');
 const { createTray } = require('./tray');
+const updater = require('./updater');
 const { ensureVisible } = require('../lib/geometry');
 const { DEFAULT_SIZE } = require('../lib/settingsSchema');
 
@@ -13,6 +14,8 @@ let LayerController;
 try { ({ LayerController } = require('./windowLayer')); } catch { /* added in Task 5 */ }
 
 if (!app.requestSingleInstanceLock()) app.quit();
+// Same id as build.appId, so Windows shows the update notification under this app.
+app.setAppUserModelId('local.calendar-widget');
 
 const ICON = path.join(__dirname, '..', 'assets', 'icon.png');
 const PRELOAD = path.join(__dirname, '..', 'preload.js');
@@ -158,6 +161,9 @@ function registerIpc() {
   ipcMain.handle('shell:open', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
   ipcMain.handle('settings:open', () => openSettings());
   ipcMain.handle('setup:open', () => openSetupGuide());
+  ipcMain.handle('update:get', () => updater.getState());
+  ipcMain.handle('update:check', () => updater.check(true));
+  ipcMain.handle('update:install', () => updater.installNow());
 }
 
 app.whenReady().then(() => {
@@ -169,7 +175,11 @@ app.whenReady().then(() => {
   registerIpc();
   widget = makeWidget();
   if (!process.argv.includes('--startup')) widget.once('ready-to-show', () => setTimeout(bringWidgetForward, 150));
-  tray = createTray({ iconPath: ICON, onToggle: toggleWidget, onRefresh: () => sync.sync(), onSettings: openSettings, onQuit: () => app.quit() });
+  tray = createTray({ iconPath: ICON, onToggle: toggleWidget, onRefresh: () => sync.sync(), onSettings: openSettings, onQuit: () => app.quit(), onInstallUpdate: () => updater.installNow() });
+  updater.init((u) => {
+    broadcast('update', u);
+    tray.setUpdateReady(u.status === 'ready' ? u.newVersion : null);
+  });
   applyShortcut(s);
   applyRefreshTimer(s);
   applyLogin(s);

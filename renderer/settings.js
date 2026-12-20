@@ -114,6 +114,26 @@
     }
   }
 
+  function fillUpdate(u) {
+    const text = {
+      disabled: 'עדכונים אוטומטיים פועלים רק בגרסה המותקנת.',
+      idle: 'עדכונים נבדקים אוטומטית כל כמה שעות.',
+      checking: 'בודק אם יש עדכון…',
+      upToDate: 'יש לך את הגרסה האחרונה ✓',
+      downloading: `מוריד את גרסה ${u.newVersion}… ${u.progress}%`,
+      ready: `גרסה ${u.newVersion} מוכנה. היא תותקן ביציאה הבאה, או עכשיו בלחיצה על הכפתור.`,
+      error: 'הבדיקה נכשלה: ' + (u.error || '').split('\n')[0].slice(0, 120),
+    }[u.status] || '';
+    $('updateStatus').textContent = `גרסה ${u.version}. ${text}`;
+    $('checkUpdateBtn').hidden = u.status === 'disabled' || u.status === 'ready';
+    $('checkUpdateBtn').disabled = u.status === 'checking' || u.status === 'downloading';
+    $('installUpdateBtn').hidden = u.status !== 'ready';
+  }
+  $('checkUpdateBtn').addEventListener('click', () => api.checkUpdate());
+  $('installUpdateBtn').addEventListener('click', () => api.installUpdate());
+  api.onUpdate(fillUpdate);
+  api.getUpdate().then(fillUpdate);
+
   api.onSettings((ns) => { s = ns; fill(); if (st) fillAccount(); });
   api.onState((ns) => { st = ns; if (s) fillAccount(); });
   Promise.all([api.getSettings(), api.getState()]).then(([a, b]) => { s = a; st = b; fill(); fillAccount(); });

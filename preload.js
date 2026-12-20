@@ -23,4 +23,8 @@ contextBridge.exposeInMainWorld('widgetApi', {
   openExternal: (url) => ipcRenderer.invoke('shell:open', url),
   openSettings: () => ipcRenderer.invoke('settings:open'),
   openSetupGuide: () => ipcRenderer.invoke('setup:open'),
+  getUpdate: () => ipcRenderer.invoke('update:get'),
+  onUpdate: subscribe('update'),
+  checkUpdate: () => ipcRenderer.invoke('update:check'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
 });
