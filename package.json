@@ -1,7 +1,7 @@
 {
   "name": "calendar-widget",
   "productName": "ווידג׳ט יומן",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Google Calendar desktop widget for Windows",
   "main": "main/main.js",
   "scripts": {
